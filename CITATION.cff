@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use the analytical proofs, simulation engine, or datasets from this work, please cite it as below."
 title: "Unraveling-Gauge Control and Ensemble-Trajectory Inversion of the Quantum Mpemba Effect"
 type: software
-version: "1.0.0"
-date-released: "2026-12-01"
+version: "1.0.1"
+date-released: "2026-12-02"
 doi: "10.5281/zenodo.24718789"
 identifiers:
   - type: doi

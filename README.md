@@ -2,10 +2,10 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24718789.svg)](https://doi.org/10.5281/zenodo.24718789)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Release: v1.0.0](https://img.shields.io/badge/Release-v1.0.0-brightgreen.svg)](https://github.com/0xVora/unraveling-quantum-mpemba/releases/tag/v1.0.0)
+[![Release: v1.0.1](https://img.shields.io/badge/Release-v1.0.1-brightgreen.svg)](https://github.com/0xVora/unraveling-quantum-mpemba/releases/tag/v1.0.1)
 
 **Author:** 0xVora (Independent Researcher)  
-**Permanent Archive (Zenodo):** [10.5281/zenodo.24718789](https://doi.org/10.5281/zenodo.24718789) (Version `v1.0.0`: [10.5281/zenodo.24718790](https://doi.org/10.5281/zenodo.24718790))
+**Permanent Archive (Zenodo):** [10.5281/zenodo.24718789](https://doi.org/10.5281/zenodo.24718789) (Concept DOI, always resolves to latest release; `v1.0.0`: [10.5281/zenodo.24718790](https://doi.org/10.5281/zenodo.24718790))
 
 This repository contains the symbolic computer-algebra proofs, high-performance C++20 quantum trajectory and stochastic master equation (SME) simulation engine, numerical datasets, publication figures, and REVTeX 4.2 manuscript establishing **unraveling-gauge control and ensemble–trajectory inversion of the quantum Mpemba effect (QME)**.
 
