@@ -1,0 +1,27 @@
+# Virtual environment and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Compiled binaries and build artifacts
+bin/
+dist/
+*.o
+*.dSYM/
+data/previews/
+data/pdf_pages/
+
+# LaTeX intermediate files (keep main.pdf tracked for reproducibility)
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*Notes.bib
+paper/*.synctex.gz
+paper/*.fls
+paper/*.fdb_latexmk
+
+# OS files
+.DS_Store

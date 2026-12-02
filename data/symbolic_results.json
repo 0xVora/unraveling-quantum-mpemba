@@ -1,0 +1,31 @@
+{
+  "theorem1_gauge_invariance": {
+    "h_tilde_hermitian": true,
+    "gksl_gauge_invariant_all_eta": true,
+    "dark_state_heff_absorbing": true,
+    "dark_state_jump_absorbing": true
+  },
+  "theorem2_ensemble_and_jump": {
+    "spontaneous_decay_ode_verified": true,
+    "ensemble_trace_distance_verified": true,
+    "mpemba_crossing_formula_verified": true,
+    "photon_counting_mfpt_verified": true,
+    "driven_qubit_slow_x_mode_verified": true,
+    "lep_discriminant": "-Omega**2 + gamma**2/16",
+    "exact_pi_vs_halfpi_tm_gamma": 1.0986122886681098
+  },
+  "theorem2_homodyne_kolmogorov": {
+    "meridian_invariant_at_varphi0": true,
+    "p1_sde_verified": true,
+    "integrating_factor_verified": true,
+    "universal_homodyne_excess_time_1_over_plus": 0.5781496675991651,
+    "excess_time_eps_independence_diff": 8.881784197001252e-16
+  },
+  "benchmarks_eps_0p10": {
+    "eps": 0.1,
+    "photon_counting_mfpt_ket1": 1.0,
+    "photon_counting_mfpt_ket_plus": 2.7925094200167897,
+    "homodyne_mfpt_ket1": 3.8954316669283284,
+    "homodyne_mfpt_ket_plus": 3.317281999329162
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "title": "Unraveling-Gauge Control and Ensemble–Trajectory Inversion of the Quantum Mpemba Effect",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "0xVora",
+      "affiliation": "Independent Researcher"
+    }
+  ],
+  "description": "Symbolic computer-algebra proofs, multi-threaded C++20 quantum trajectory and stochastic master equation simulation engine, datasets, and REVTeX 4.2 manuscript establishing passive unraveling-gauge control and ensemble–trajectory inversion of the quantum Mpemba effect across single-qubit, driven-qubit, and interacting N-spin XXZ chains.",
+  "keywords": [
+    "quantum Mpemba effect",
+    "open quantum systems",
+    "quantum trajectories",
+    "stochastic master equation",
+    "homodyne detection",
+    "entanglement asymmetry",
+    "circuit QED"
+  ]
+}

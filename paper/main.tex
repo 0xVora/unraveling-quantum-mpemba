@@ -1,0 +1,459 @@
+\ifdefined\pdftexversion\pdfoutput=1\fi
+\documentclass[aps,pra,twocolumn,superscriptaddress,nofootinbib,floatfix,10pt]{revtex4-2}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!70!black,citecolor=blue!70!black,urlcolor=blue!70!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle #1|}
+\newcommand{\braket}[2]{\langle #1|#2\rangle}
+\newcommand{\proj}[1]{|#1\rangle\langle #1|}
+\newcommand{\Tr}{\mathrm{Tr}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cD}{\mathcal{D}}
+
+\begin{document}
+
+\title{Unraveling-Gauge Control and Ensemble--Trajectory Inversion of the Quantum Mpemba Effect}
+
+\author{0xVora}
+\affiliation{Independent Researcher}
+
+\date{December 1, 2026}
+
+\begin{abstract}
+The quantum Mpemba effect (QME)---wherein an out-of-equilibrium quantum state initially farther from stationarity relaxes faster than a closer one---has thus far been formulated almost exclusively as an intrinsic spectral property of the Gorini--Kossakowski--Sudarshan--Lindblad (GKSL) generator $\mathcal{L}$. Yet any GKSL master equation is invariant under a continuous $U(M)\ltimes\mathbb{C}^M$ family of measurement-unraveling gauge transformations implemented passively in the far field by interfering emitted bath radiation with linear-optical beam splitters and coherent local oscillators $\bm{\alpha}$ without applying feedback or altering system--bath couplings. Here we demonstrate that while the unconditional ensemble density matrix $\rho(t)$ and its Mpemba crossing time $t_M^{\mathrm{ens}}$ are strictly gauge-invariant, single-shot conditional quantum trajectories and their first-passage (stopping) times to target states are profoundly reshaped by the unraveling gauge. First, we prove an exact cancellation of creation operators in the gauge-shifted non-Hermitian generator $\tilde{H}_{\mathrm{eff}}(\bm{\alpha})$, ensuring that any pure dark steady state remains an absorbing fixed point of every individual trajectory across all gauges while continuously deforming the stochastic relaxation geometry from Poisson jump resetting ($\bm{\alpha}=\bm{0}$) to diffusive Wiener steering ($|\bm{\alpha}|\to\infty$). Second, solving the exact renewal equations and Kolmogorov's backward equation for a decaying two-level system, we uncover a four-regime ensemble--trajectory phase diagram featuring both \emph{ensemble-only Mpemba inversion}---where $|1\rangle$ overtakes $|+\rangle$ exponentially in $\rho(t)$ at $\gamma t_M^{\mathrm{ens}}=\ln 3$ and reaches accuracy $\varepsilon=0.10$ nearly three times faster under photodetection ($\gamma\langle\tau_\varepsilon\rangle_{|1\rangle}=1.000$ vs.\ $\gamma\langle\tau_\varepsilon\rangle_{|+\rangle}=2.793$), yet lags strictly behind $|+\rangle$ at all times under $X$-homodyne monitoring by a universal $\varepsilon$-independent excess hitting time $\gamma\Delta\tau_{\mathrm{inv}}=0.57815\dots$---and \emph{gauge-induced trajectory-only QME}, where local-oscillator quantum-jump interference creates trajectory overtaking even when ensemble QME is rigorously forbidden ($\theta_A+\theta_B\le\pi$). Third, in interacting $N$-spin dissipative $XXZ$ chains ($N=4,6,8$), we show that photon counting preserves trajectory entanglement-asymmetry QME via $U(1)$ charge-sector projection whereas homodyne unraveling injects inter-sector coherence that annihilates the crossing. Finally, modeling imperfect detection efficiency $\eta\in[0,1]$, we identify a sharp critical efficiency $\eta_c\approx 0.38$, placing passive unraveling-gauge Mpemba control well within the operating regime ($\eta\approx 0.50\text{--}0.80$) of contemporary superconducting circuit-QED architectures.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+Anomalous non-equilibrium relaxation phenomena challenge equilibrium intuition regarding how distance from stationarity governs equilibration timescales. Originally reported by Mpemba and Osborne in thermal cooling~\cite{Mpemba1969} and placed on a firm statistical-mechanical footing via Markovian spectral theory~\cite{LuRaz2017} and classical mean first-passage times (MFPTs)~\cite{WalkerVucelja2022}, the Mpemba effect has recently emerged as a central paradigm in open and isolated quantum dynamics~\cite{NavaFabrizio2019,Carollo2021,Chatterjee2023,Ares2023,Rylands2024,AresReview2025}. In Markovian open quantum systems governed by the Gorini--Kossakowski--Sudarshan--Lindblad (GKSL) master equation~\cite{Lindblad1976,GKS1976}, Carollo, Lasanta, and Lesanovsky~\cite{Carollo2021} showed that rotating an initial state to annihilate its overlap with the slowest-decaying Liouvillian eigenmode yields an exponential speedup toward stationarity---the strong quantum Mpemba effect (sQME). Concurrently, Ares, Murciano, and Calabrese~\cite{Ares2023,AresReview2025} introduced subsystem entanglement asymmetry to quantify dynamical restoration of broken symmetries, revealing that more strongly symmetry-broken states can restore symmetry faster in both coherent quenches~\cite{Ares2023,Rylands2024} and engineered quantum simulators~\cite{Joshi2024,Zhang2025,ChenPan2026}.
+
+Despite rapid theoretical and experimental progress, a foundational operational question has remained unaddressed. In quantum optics, superconducting circuit quantum electrodynamics (cQED), and trapped-ion platforms, the unconditional density matrix $\rho(t)$ describes only an ensemble average over discarded measurement records~\cite{Dalibard1992,PlenioKnight1998,WisemanMilburn1993,WisemanMilburn2009}. When emitted bath quanta are continuously monitored in the far field, individual experimental runs follow stochastic conditional quantum trajectories $\rho_c(t)$~\cite{Murch2013,Minev2019}. Crucially, the mapping from a fixed GKSL generator $\cL$ to its trajectory ensemble is \emph{not unique}: interfering the leaked radiation with linear-optical beam splitters $U\in U(M)$ and coherent local oscillators $\bm{\alpha}\in\mathbb{C}^M$ generates a continuous gauge group of physically distinct measurement unravelings---interpolating continuously between direct photon counting ($\bm{\alpha}=\bm{0}$) and field-quadrature homodyne detection ($|\bm{\alpha}|\to\infty$)---while leaving $\dot{\rho}=\cL[\rho]$ identically unchanged~\cite{WisemanMilburn1993,WisemanMilburn2009}.
+
+Very recent studies have begun probing aspects of monitored or feedback-assisted Mpemba physics, including projective Clifford and measurement-induced symmetry restoration~\cite{DiGiulio2025,HuangZhouCao2026}, post-selected no-jump evolution under complex absorbing potentials~\cite{HayakawaTakada2026}, decoherence-free subspaces and thermal Davies-map unravelings at fixed jump structure~\cite{Saliba2025}, and active quantum-jump feedback protocols that explicitly modify the relaxation modes while preserving the Gibbs fixed point~\cite{LuWang2026}. In active feedback or projective circuit protocols, the unconditional dynamical map itself is altered, while fixed Davies-map jump unravelings do not exploit the continuous $U(M)\ltimes\mathbb{C}^M$ interferometric freedom of the bath output channels. By contrast, passive local-oscillator unraveling gauge transformations apply \emph{zero feedback} to the quantum system and leave its Hamiltonian $H$, bath couplings $\{L_\mu\}$, and unconditional trajectory average $\EE[\rho_c(t)]=\rho(t)$ completely untouched.
+
+In this work, we ask whether the quantum Mpemba effect is an intrinsic property of the open system's master equation or whether passive far-field measurement choices alone can invert, annihilate, or induce Mpemba overtaking across single-shot trajectories and state-preparation stopping times. Remarkably, we find that passive local-oscillator tuning completely restructures trajectory Mpemba physics without moving $\rho(t)$ by a single matrix element.
+
+Our main contributions are fourfold:
+\begin{enumerate}
+    \item \emph{General gauge-invariance dichotomy and dark-state fixed-point lemma (Sec.~\ref{sec:framework}):} For arbitrary $M$-channel open systems monitored with quantum efficiency $\eta\in[0,1]$, we prove (Theorem~\ref{thm:invariance}) that linear ensemble observables and $t_M^{\mathrm{ens}}$ are strictly invariant under $(U,\bm{\alpha},\eta)$, whereas nonlinear conditional state functionals and trajectory stopping times $\tau_\varepsilon$ are generically gauge-dependent. Moreover, Lemma~\ref{lem:dark} proves that all creation-operator terms $L_\mu^\dagger$ cancel identically in the gauge-transformed non-Hermitian generator $\tilde{H}_{\mathrm{eff}}(\bm{\alpha})$, guaranteeing that any pure dark steady state $\ket{0}$ remains an exact absorbing fixed point of every trajectory for all $(U,\bm{\alpha})$.
+    \item \emph{Exact four-regime phase diagram and Kolmogorov proof of Mpemba inversion (Sec.~\ref{sec:exact}):} Even in textbook spontaneous decay of a single qubit, we derive closed-form criteria for ensemble crossing ($\theta_A+\theta_B>\pi$), exact photodetection MFPTs ($\alpha=0$), and an exact quadrature solution of Kolmogorov's backward equation in the $X$-homodyne limit ($|\alpha|\to\infty$). Theorem~\ref{thm:inversion} proves strict monotonicity $T'(p)>0$ of the homodyne MFPT across the entire excited-population interval $p\in(0,1]$, rigorously establishing \emph{ensemble--trajectory Mpemba inversion} (Regime~III) with a universal threshold-independent excess time $\gamma(\langle\tau_\varepsilon\rangle_{\ket{1}}-\langle\tau_\varepsilon\rangle_{\ket{+}})=0.57814967\dots>0$. Conversely, when $\theta_A+\theta_B\le\pi$ forbids ensemble QME, quantum-jump interference with a finite local oscillator induces \emph{trajectory-only QME} (Regime~IV).
+    \item \emph{Many-body symmetry restoration in dissipative $XXZ$ spin chains (Sec.~\ref{sec:manybody}):} Extending to interacting $N$-qubit chains ($N=4,6,8$) initialized in tilted ferromagnets, we demonstrate that photon counting ($\alpha=0$) preserves trajectory entanglement-asymmetry QME by projecting onto definite $U(1)$ charge sectors at each jump, whereas homodyne monitoring ($|\alpha|\to\infty$) continuously injects inter-sector coherence, eliminating trajectory overtaking across all system sizes.
+    \item \emph{Critical quantum efficiency in superconducting circuit QED (Sec.~\ref{sec:experiment}):} Simulating the partially monitored stochastic master equation (SME) across $\eta\in[0,1]$, we uncover a sharp critical efficiency $\eta_c\approx 0.38$ above which trajectory Mpemba overtaking is suppressed, directly accessible with standard Josephson parametric amplifiers ($\eta\approx 0.50\text{--}0.80$)~\cite{Murch2013,Minev2019}.
+\end{enumerate}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig1_schematic_and_invariance.pdf}
+    \caption{\textbf{Unraveling-gauge invariance of the unconditional ensemble versus tunable trajectory Mpemba splitting.}
+    (a)~Schematic of passive far-field unraveling: radiation emitted from an open quantum system ($H, L=\sqrt{\gamma}\sigma_-$) interferes at a beam splitter (BS) with a coherent local oscillator $\alpha=|\alpha|e^{i\varphi}$ prior to detection with efficiency $\eta$, applying zero feedback to the system.
+    (b)~Unconditional ensemble trace distance $D_{\mathrm{ens}}(t)=D_{\mathrm{tr}}(\EE[\rho_c(t)],\proj{0})$ for $\ket{\psi_A(0)}=\ket{1}$ ($D_A(0)=1$, vermilion) and $\ket{\psi_B(0)}=\ket{+}$ ($D_B(0)=1/\sqrt{2}$, blue). Solid curves denote the exact analytical expressions [Eq.~\eqref{eq:dens_exact}]; open symbols show Monte Carlo averages ($N_{\mathrm{traj}}=6\times 10^4$) at $\alpha=0$, $|\alpha|=1.25\sqrt{\gamma}$, and $|\alpha|\to\infty$, all collapsing identically onto the gauge-invariant crossing $\gamma t_M^{\mathrm{ens}}=\ln 3\approx 1.099$.
+    (c)~Conditional trajectory-averaged trace distance $\overline{D}_{\mathrm{traj}}(t;\alpha)$ ($\eta=1$). While direct photodetection ($\alpha=0$, solid) exhibits QME at $\gamma t_M^{\mathrm{traj}}(0)=\ln 3$, diffusive $X$-homodyne monitoring ($|\alpha|\to\infty$, dashed) completely suppresses the crossing, keeping $\ket{1}$ strictly farther from $\ket{0}$ than $\ket{+}$ at all times. Inset: trajectory crossing time $\gamma t_M^{\mathrm{traj}}(|\alpha|)$ diverging at the critical local-oscillator amplitude $|\alpha_c|\approx 0.145\sqrt{\gamma}$.}
+    \label{fig:invariance}
+\end{figure*}
+
+\section{Unraveling Gauge Symmetry and Conditional Relaxation Metrics}
+\label{sec:framework}
+
+\subsection{Partially Monitored GKSL Gauge Group}
+
+Consider a Markovian open quantum system on a finite-dimensional Hilbert space $\mathcal{H}$ with Hamiltonian $H=H^\dagger$ and $M$ bath coupling operators $\{L_\mu\}_{\mu=1}^M$, evolving under the unconditional GKSL master equation
+\begin{equation}
+    \frac{\dd\rho}{\dd t} = \cL[\rho] = -i[H,\rho] + \sum_{\mu=1}^M \cD[L_\mu]\rho,
+    \label{eq:gksl}
+\end{equation}
+where $\cD[A]\rho \equiv A\rho A^\dagger - \frac{1}{2}\{A^\dagger A,\rho\}$, and assume $\cL$ admits a unique stationary state $\rho_{\mathrm{ss}}$. Suppose a fraction $\eta\in[0,1]$ of the emitted bath field in each channel is routed through an $M$-port lossless linear interferometer $U\in U(M)$, displaced by coherent local-oscillator amplitudes $\bm{\alpha}=(\alpha_1,\dots,\alpha_M)^T\in\mathbb{C}^M$, and registered by photodetectors, while the remaining fraction $1-\eta$ is lost unmonitored [Fig.~\ref{fig:invariance}(a)]. This defines $M$ monitored jump operators $M_\mu$, $M$ unmonitored loss operators $N_\nu$, and a gauge-shifted Hermitian Hamiltonian $\tilde{H}$:
+\begin{subequations}
+\label{eq:gauge_transform}
+\begin{align}
+    M_\mu(U,\bm{\alpha};\eta) &= \sqrt{\eta}\sum_{\nu=1}^M U_{\mu\nu}L_\nu + \alpha_\mu I, \\
+    N_\nu(\eta) &= \sqrt{1-\eta}\,L_\nu, \\
+    \tilde{H}(U,\bm{\alpha};\eta) &= H + \frac{\sqrt{\eta}}{2i}\sum_{\nu=1}^M \left(\beta_\nu^* L_\nu - \beta_\nu L_\nu^\dagger\right),
+\end{align}
+\end{subequations}
+with $\bm{\beta}\equiv U^\dagger\bm{\alpha}$. Under single-run photodetection records $\{n_\mu(t)\}$ ($n_\mu$ counting clicks in detector $\mu$), the conditional state $\rho_c(t)$ obeys the hybrid stochastic master equation~\cite{WisemanMilburn2009}
+\begin{align}
+    \dd\rho_c &= -i[\tilde{H},\rho_c]\,\dd t + \sum_{\nu=1}^M \cD[N_\nu]\rho_c\,\dd t \nonumber\\
+    &\quad - \frac{1}{2}\sum_{\mu=1}^M \{M_\mu^\dagger M_\mu - \Tr(M_\mu^\dagger M_\mu \rho_c)I,\,\rho_c\}\,\dd t \nonumber\\
+    &\quad + \sum_{\mu=1}^M \left(\frac{M_\mu \rho_c M_\mu^\dagger}{\Tr(M_\mu^\dagger M_\mu \rho_c)} - \rho_c\right)\dd n_\mu(t),
+    \label{eq:jump_sme}
+\end{align}
+where $\EE[\dd n_\mu(t)\,|\,\rho_c(t)] = \Tr(M_\mu^\dagger M_\mu\rho_c)\,\dd t$. Taking the limit $|\alpha_\mu|\to\infty$ with $\alpha_\mu = |\alpha_\mu|e^{i\varphi_\mu}$ via $\dd n_\mu(t) = |\alpha_\mu|^2\dd t + |\alpha_\mu|\big[\sqrt{\eta}\,\Tr((C_\mu + C_\mu^\dagger)\rho_c)\,\dd t + \dd W_\mu(t)\big]$ and $C_\mu \equiv e^{-i\varphi_\mu}\sum_\nu U_{\mu\nu}L_\nu$ yields the diffusive homodyne SME~\cite{WisemanMilburn1993}
+\begin{equation}
+    \dd\rho_c = \cL[\rho_c]\,\dd t + \sqrt{\eta}\sum_{\mu=1}^M \mathcal{H}[C_\mu](\rho_c)\,\dd W_\mu(t),
+    \label{eq:homodyne_sme}
+\end{equation}
+where $\mathcal{H}[C](\rho)\equiv C\rho + \rho C^\dagger - \Tr[(C+C^\dagger)\rho]\rho$ and $\{\dd W_\mu\}$ are independent Wiener increments ($\dd W_\mu \dd W_\nu = \delta_{\mu\nu}\dd t$).
+
+\begin{theorem}[Gauge Invariance vs.\ Conditional Non-Invariance]
+\label{thm:invariance}
+For every efficiency $\eta\in[0,1]$, unitary $U\in U(M)$, and displacement $\bm{\alpha}\in\mathbb{C}^M$, the generator built from Eq.~\eqref{eq:gauge_transform} satisfies
+\begin{equation}
+    -i[\tilde{H},\rho] + \sum_{\mu=1}^M \cD[M_\mu]\rho + \sum_{\nu=1}^M \cD[N_\nu]\rho = \cL[\rho]
+    \label{eq:exact_invariance}
+\end{equation}
+identically for all operators $\rho$. Consequently:
+\begin{enumerate}
+    \item[(i)] The unconditional ensemble trajectory $\rho(t)=\EE[\rho_c(t)]=e^{\cL t}[\rho_0]$ and any ensemble Mpemba crossing time $t_M^{\mathrm{ens}}$ defined via $D_{\mathrm{tr}}(\rho(t),\rho_{\mathrm{ss}})$ are strictly independent of $(U,\bm{\alpha},\eta)$.
+    \item[(ii)] Modulo trivial channel-phase rotations $U=\mathrm{diag}(e^{i\xi_\mu})$ at $\bm{\alpha}=\bm{0}$, for any strictly convex state functional $f(\rho_c)$ (such as conditional purity $\Tr(\rho_c^2)$ or negative von Neumann entropy $-S(\rho_c)$), as well as generically for trace distance $D_{\mathrm{tr}}(\rho_c,\rho_{\mathrm{ss}})$, subsystem entanglement asymmetry $\Delta S_Q(\rho_c)$, and stopping times $\tau_\varepsilon$, the conditional expectation $\EE[f(\rho_c(t))]$ and distribution $\PP(\tau_\varepsilon\le t)$ depend nontrivially on $(U,\bm{\alpha})$ whenever $\eta>0$ and $\{L_\mu\}$ are not scalar multiples of the identity on the support of $\rho(t)$.
+\end{enumerate}
+\end{theorem}
+
+The complete algebraic proof of Theorem~\ref{thm:invariance} is given in Appendix~\ref{app:invariance} and independently verified via exact computer algebra. A particularly striking consequence arises when $\rho_{\mathrm{ss}}=\proj{0}$ is a pure dark steady state ($H\ket{0}=0$ and $L_\mu\ket{0}=0$ for all $\mu$), as ubiquitous in optical pumping, dissipative state engineering, and Rydberg dark-state preparation~\cite{ChenPan2026}. At ideal efficiency $\eta=1$, pure initial states remain pure ($\rho_c(t)=\proj{\psi_c(t)}$), evolving between clicks under the non-Hermitian effective Hamiltonian $\tilde{H}_{\mathrm{eff}}(U,\bm{\alpha}) = \tilde{H} - \frac{i}{2}\sum_{\mu=1}^M M_\mu^\dagger M_\mu$.
+
+\begin{lemma}[Absorbing Dark-State Invariance]
+\label{lem:dark}
+At $\eta=1$, all creation operators $L_\nu^\dagger$ cancel identically in $\tilde{H}_{\mathrm{eff}}(U,\bm{\alpha})$, yielding
+\begin{equation}
+    \tilde{H}_{\mathrm{eff}}(U,\bm{\alpha}) = H - \frac{i}{2}\sum_{\nu=1}^M L_\nu^\dagger L_\nu - i\sum_{\nu=1}^M \beta_\nu^* L_\nu - \frac{i}{2}\|\bm{\alpha}\|^2 I.
+    \label{eq:heff_cancel}
+\end{equation}
+Hence, if $H\ket{0}=0$ and $L_\nu\ket{0}=0$ ($\forall\nu$), then $\tilde{H}_{\mathrm{eff}}(U,\bm{\alpha})\ket{0} = -\frac{i}{2}\|\bm{\alpha}\|^2\ket{0}$ and $M_\mu\ket{0}=\alpha_\mu\ket{0}$, so $\proj{0}$ is an exact absorbing fixed point of every individual quantum trajectory across all gauges $(U,\bm{\alpha})$.
+\end{lemma}
+
+Lemma~\ref{lem:dark} (proved in Appendix~\ref{app:invariance}) eliminates any ambiguity in defining single-shot equilibration toward a pure steady state: every trajectory $\ket{\psi_c(t)}$ converges to the \emph{exact same} target state $\ket{0}$ as $t\to\infty$ regardless of $(U,\bm{\alpha})$, yet the stochastic pathways and arrival times to $\ket{0}$ can be inverted purely by tuning $\bm{\alpha}$.
+
+\subsection{Operational Trajectory Relaxation Observables}
+
+Given two initial states $\rho_A(0)$ (``far'') and $\rho_B(0)$ (``close'') satisfying $D_{\mathrm{tr}}(\rho_A(0),\rho_{\mathrm{ss}}) > D_{\mathrm{tr}}(\rho_B(0),\rho_{\mathrm{ss}})$, the standard ensemble QME occurs if there exists a crossing time $t_M^{\mathrm{ens}}<\infty$ such that $D_{\mathrm{ens},A}(t) < D_{\mathrm{ens},B}(t)$ for $t>t_M^{\mathrm{ens}}$ [where $D_{\mathrm{ens}}(t)\equiv D_{\mathrm{tr}}(\rho(t),\rho_{\mathrm{ss}})$ and $D_{\mathrm{tr}}(\sigma_1,\sigma_2)\equiv \frac{1}{2}\|\sigma_1-\sigma_2\|_1$]. At the trajectory level under gauge $\mathcal{G}=(U,\bm{\alpha};\eta)$, we characterize relaxation through three experimentally measurable quantities:
+\begin{enumerate}
+    \item \emph{Conditional trajectory distance:}
+    \begin{equation}
+        \overline{D}_{\mathrm{traj}}(t;\mathcal{G}) \equiv \EE_{\mathcal{G}}\!\big[D_{\mathrm{tr}}(\rho_c(t),\,\rho_{\mathrm{ss}})\big],
+        \label{eq:dtraj_def}
+    \end{equation}
+    which by convexity of the trace norm satisfies $\overline{D}_{\mathrm{traj}}(t;\mathcal{G}) \ge D_{\mathrm{ens}}(t)$, with equality at $\eta=0$.
+    \item \emph{Trajectory first-passage (stopping) time:} For a target precision $\varepsilon\in(0, D_B(0))$,
+    \begin{equation}
+        \tau_\varepsilon(\rho_0;\mathcal{G}) \equiv \inf\big\{t\ge 0 : D_{\mathrm{tr}}(\rho_c(t),\rho_{\mathrm{ss}}) \le \varepsilon\big\},
+        \label{eq:fpt_def}
+    \end{equation}
+    characterizing the actual single-shot clock time required to prepare $\rho_{\mathrm{ss}}$ within error $\varepsilon$ in a heralded experiment. A \emph{first-passage QME} occurs when $\langle\tau_\varepsilon\rangle_A < \langle\tau_\varepsilon\rangle_B$ (or more stringently, $\PP(\tau_{\varepsilon,A}\le t) > \PP(\tau_{\varepsilon,B}\le t)$ beyond a finite time).
+    \item \emph{Conditional subsystem entanglement asymmetry:} For a bipartite many-body system $A\cup B$ with a $U(1)$ charge $Q_A=\sum_{q} q\Pi_q$ supported on $A$, the entanglement asymmetry~\cite{Ares2023} of a state $\sigma_A=\Tr_B\sigma$ is $\Delta S_Q(\sigma_A) = S(\sigma_{A,Q}) - S(\sigma_A)$, where $S(\sigma)=-\Tr(\sigma\ln\sigma)$ and $\sigma_{A,Q}=\sum_q \Pi_q \sigma_A \Pi_q$. Its monitored counterpart is
+    \begin{equation}
+        \overline{\Delta S_Q}(t;\mathcal{G}) \equiv \EE_{\mathcal{G}}\!\Big[S\big((\Tr_B\rho_c(t))_Q\big) - S\big(\Tr_B\rho_c(t)\big)\Big].
+        \label{eq:cond_asym}
+    \end{equation}
+\end{enumerate}
+
+\section{Exact Four-Regime Phase Diagram and First-Passage Mpemba Inversion}
+\label{sec:exact}
+
+To demonstrate that unraveling-gauge Mpemba inversion requires neither engineered multi-bath couplings nor exotic interactions, we first solve in closed analytical form the simplest open quantum system in nature: a spontaneously decaying qubit ($H=0$, $L=\sqrt{\gamma}\sigma_-$, adopting the Pauli convention $\sigma_z\equiv\proj{1}-\proj{0}$ and $\sigma_-=\ket{0}\bra{1}$ so that $\ket{0}$ sits at $z=-1$ and $\ket{1}$ at $z=+1$) prepared in pure initial states on the Bloch sphere,
+\begin{equation}
+    \ket{\psi(\theta_0,\phi_0)} = \cos\!\left(\frac{\theta_0}{2}\right)\ket{0} + e^{i\phi_0}\sin\!\left(\frac{\theta_0}{2}\right)\ket{1},
+    \label{eq:bloch_init}
+\end{equation}
+with $\theta_0\in(0,\pi]$ and $\phi_0\in[0,2\pi)$, relaxing toward the pure dark ground state $\rho_{\mathrm{ss}}=\proj{0}$.
+
+\subsection{Exact Unconditional Ensemble Crossing Locus}
+
+Integrating Eq.~\eqref{eq:gksl} yields excited population $\rho_{11}(t)=\sin^2(\theta_0/2)e^{-\gamma t}$ and optical coherence $\rho_{10}(t)=\frac{1}{2}\sin\theta_0\,e^{i\phi_0}e^{-\gamma t/2}$. Because coherences decay at half the population damping rate ($\gamma/2$ vs.\ $\gamma$), the unconditional trace distance to $\proj{0}$ is independent of $\phi_0$ and takes the exact form (Appendix~\ref{app:qubit_derivations})
+\begin{align}
+    D_{\mathrm{ens}}(t;\theta_0) &= \sin\!\left(\frac{\theta_0}{2}\right)e^{-\gamma t/2} \nonumber\\
+    &\quad \times \sqrt{\cos^2\!\left(\frac{\theta_0}{2}\right) + \sin^2\!\left(\frac{\theta_0}{2}\right)e^{-\gamma t}}.
+    \label{eq:dens_exact}
+\end{align}
+At $t=0$, $D_{\mathrm{ens}}(0;\theta_0)=\sin(\theta_0/2)$ increases strictly with $\theta_0\in(0,\pi]$, so any pair with $0<\theta_B<\theta_A\le\pi$ satisfies $D_{\mathrm{ens}}(0;\theta_A)>D_{\mathrm{ens}}(0;\theta_B)$. At late times ($\gamma t\gg 1$), $D_{\mathrm{ens}}(t;\theta_0)\simeq \frac{1}{2}\sin\theta_0\,e^{-\gamma t/2}$ for $\theta_0<\pi$, whereas at the north pole $\theta_A=\pi$ ($\ket{1}$) the slow $\gamma/2$ coherence channel vanishes identically, leaving $D_{\mathrm{ens}}(t;\pi)=e^{-\gamma t}$ (sQME). Setting $D_{\mathrm{ens}}(t;\theta_A)=D_{\mathrm{ens}}(t;\theta_B)$ yields a linear equation in $u=e^{-\gamma t}\in(0,1)$ with a unique physical root if and only if $\theta_A+\theta_B>\pi$:
+\begin{equation}
+    \gamma t_M^{\mathrm{ens}}(\theta_A,\theta_B) = \ln\!\left(\frac{\sin^2(\theta_A/2)+\sin^2(\theta_B/2)}{\sin^2(\theta_A/2)+\sin^2(\theta_B/2)-1}\right).
+    \label{eq:tm_ens_exact}
+\end{equation}
+In particular, for $\ket{\psi_A(0)}=\ket{1}$ ($\theta_A=\pi$) and $\ket{\psi_B(0)}=\ket{+}$ ($\theta_B=\pi/2$), Eq.~\eqref{eq:tm_ens_exact} gives the exact crossing $\gamma t_M^{\mathrm{ens}}=\ln 3 \approx 1.09861$, verified against empirical trajectory ensemble averages across all gauges in Fig.~\ref{fig:invariance}(b). Conversely, whenever $\theta_A+\theta_B\le\pi$, $D_{\mathrm{ens}}(t;\theta_A)>D_{\mathrm{ens}}(t;\theta_B)$ holds strictly for all $t\ge 0$.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/fig2_four_regime_phase_diagram.pdf}
+    \caption{\textbf{Four-regime ensemble--trajectory Mpemba phase diagram.}
+    State $A$ at $(\theta_A,\phi_A=0)$ is compared against fixed reference State $B$ at $(\theta_B=0.42\pi,\phi_B=\pi)$ as a function of $\theta_A/\pi\in[0.45,0.99]$ and local-oscillator amplitude $|\alpha|/\sqrt{\gamma}\in[0,2.5]$ ($\varphi=0$, $\eta=1$, $N_{\mathrm{traj}}=2\times 10^4$ per grid point).
+    (a)~Classification into Regime~I (Normal relaxation, light grey), Regime~II (Concordant QME, green), Regime~III (Ensemble-only / trajectory-inverted QME, vermilion), and Regime~IV (Gauge-induced trajectory-only QME, purple). Vertical dashed line marks the exact gauge-invariant ensemble boundary $\theta_A^*=\pi-\theta_B=0.58\pi$.
+    (b)~Continuous trajectory overtaking depth $\max_{t>0}[\overline{D}_{\mathrm{traj},B}(t)-\overline{D}_{\mathrm{traj},A}(t)]$, with solid black zero contour separating trajectory QME ($>0$) from non-crossing trajectories ($\le 0$).}
+    \label{fig:phase_diagram}
+\end{figure}
+
+\subsection{Direct Photodetection ($\alpha=0$): Exact Renewal MFPT}
+
+Under ideal direct photon counting ($\alpha=0$, $\eta=1$), $\tilde{H}_{\mathrm{eff}}(0)=-\frac{i\gamma}{2}\proj{1}$ and $M_1=\sqrt{\gamma}\sigma_-$. Any click instantaneously projects $\ket{\psi_c}\mapsto\ket{0}$ ($D_c=0$). Prior to a click, the no-jump state evolves deterministically with trace distance
+\begin{equation}
+    D_{\text{no-jump}}(t;\theta_0) = \frac{\sin(\theta_0/2)e^{-\gamma t/2}}{\sqrt{\cos^2(\theta_0/2)+\sin^2(\theta_0/2)e^{-\gamma t}}},
+\end{equation}
+and no-jump survival probability $S_0(t;\theta_0)=\cos^2(\theta_0/2)+\sin^2(\theta_0/2)e^{-\gamma t}$. Note first that $\overline{D}_{\mathrm{traj}}(t;0)=S_0(t)D_{\text{no-jump}}(t)=D_{\mathrm{ens}}(t;\theta_0)$, so at $\alpha=0$ the conditional distance reproduces Eq.~\eqref{eq:dens_exact} identically.
+
+For the stopping time $\tau_\varepsilon(\theta_0;0)$ ($\sin(\theta_0/2)>\varepsilon>0$), a trajectory fails to hit $D_c\le\varepsilon$ by time $t$ if and only if no photon has been emitted \emph{and} $t$ is strictly less than the deterministic no-jump crossing time $\gamma t_{\mathrm{cut}}(\theta_0,\varepsilon)=\ln[\tan^2(\theta_0/2)(1-\varepsilon^2)/\varepsilon^2]$ (with $t_{\mathrm{cut}}(\pi,\varepsilon)=+\infty$). Integrating $\PP(\tau_\varepsilon>t)=S_0(t;\theta_0)\Theta(t_{\mathrm{cut}}-t)$ yields the exact closed-form MFPT:
+\begin{align}
+    \gamma\langle\tau_\varepsilon\rangle(\theta_0;\alpha=0) &= \cos^2\!\left(\frac{\theta_0}{2}\right)\ln\!\left[\tan^2\!\left(\frac{\theta_0}{2}\right)\frac{1-\varepsilon^2}{\varepsilon^2}\right] \nonumber\\
+    &\quad + \frac{\sin^2(\theta_0/2)-\varepsilon^2}{1-\varepsilon^2}.
+    \label{eq:mfpt_jump}
+\end{align}
+Equation~\eqref{eq:mfpt_jump} reveals a dramatic quantum-jump mechanism for first-passage QME: for $\ket{1}$ ($\theta_A=\pi$), emission of a single photon is guaranteed with unit probability, yielding $\gamma\langle\tau_\varepsilon\rangle(\pi;0)=1$ \emph{independently of $\varepsilon$}. By contrast, for $\ket{+}$ ($\theta_B=\pi/2$), half of all runs never emit a photon and must creep deterministically along the slow no-jump branch, causing $\gamma\langle\tau_\varepsilon\rangle(\pi/2;0)=\frac{1}{2}\ln[(1-\varepsilon^2)/\varepsilon^2]+(1-2\varepsilon^2)/[2(1-\varepsilon^2)]$ to diverge logarithmically as $\varepsilon\to 0$. At $\varepsilon=0.10$, $\gamma\langle\tau_\varepsilon\rangle_{\ket{1}}(0)=1.0000$ versus $\gamma\langle\tau_\varepsilon\rangle_{\ket{+}}(0)=2.7925$, confirming concordant first-passage QME below $\varepsilon_c\approx 0.4502$.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig3_fpt_inversion_and_induction.pdf}
+    \caption{\textbf{First-passage Mpemba inversion (Regime~III) and gauge-induced trajectory-only QME (Regime~IV).}
+    (a)~Cumulative stopping-time distributions $\PP(\tau_\varepsilon\le t)$ ($\varepsilon=0.10$, $\eta=1$, $N_{\mathrm{traj}}=6\times 10^4$) for $\ket{1}$ (vermilion) and $\ket{+}$ (blue). Under photon counting ($\alpha=0$, solid), $\ket{1}$ exhibits smooth exponential saturation whereas $\ket{+}$ stalls at probability $1/2$ until the deterministic no-jump cutoff $\gamma t_{\mathrm{cut}}=\ln 99\approx 4.595$. Under $X$-homodyne monitoring ($|\alpha|\to\infty$, dashed), $\PP(\tau_{\varepsilon,\ket{+}}\le t)>\PP(\tau_{\varepsilon,\ket{1}}\le t)$ strictly at all times.
+    (b)~Mean hitting time $\gamma\langle\tau_\varepsilon\rangle$ versus local-oscillator amplitude $|\alpha|/\sqrt{\gamma}$ ($\varphi=0$). Black stars denote exact photon-counting values [Eq.~\eqref{eq:mfpt_jump}]; horizontal dotted lines denote exact Kolmogorov-ODE homodyne asymptotes [Eq.~\eqref{eq:kolmogorov_tprime}], separated by the universal gap $\gamma\Delta\tau_{\mathrm{inv}}\approx 0.5781$.
+    (c)~Rescaled overtaking $e^{\gamma t/2}[D_B(t)-D_A(t)]$ in Regime~IV ($\theta_A=0.50\pi,\phi_A=0$ vs.\ $\theta_B=0.42\pi,\phi_B=\pi$, where $\theta_A+\theta_B=0.92\pi<\pi$). Both the unconditional ensemble (black dotted) and $\alpha=0$ trajectories (blue dashed) remain strictly negative for all $t\ge 0$, whereas turning on $|\alpha|=0.75\sqrt{\gamma}$ (purple solid) drives positive trajectory overtaking.}
+    \label{fig:fpt}
+\end{figure*}
+
+\subsection{Diffusive Homodyne Limit ($|\alpha|\to\infty$): Kolmogorov Proof of Strict Mpemba Inversion}
+
+Now interfere the emitted radiation with a strong $X$-quadrature local oscillator ($|\alpha|\to\infty$, $\varphi=0$, $\eta=1$). Expressing $\rho_c=\frac{1}{2}(I+x_c\sigma_x+y_c\sigma_y+z_c\sigma_z)$ in Eq.~\eqref{eq:homodyne_sme} gives the coupled It\^o SDEs on the unit Bloch sphere (Appendix~\ref{app:kolmogorov}):
+\begin{subequations}
+\label{eq:bloch_sde}
+\begin{align}
+    \dd x_c &= -\frac{\gamma}{2}x_c\,\dd t + \sqrt{\gamma}\,(1+z_c-x_c^2)\,\dd W_t, \\
+    \dd y_c &= -\frac{\gamma}{2}y_c\,\dd t - \sqrt{\gamma}\,x_c y_c\,\dd W_t, \\
+    \dd z_c &= -\gamma(1+z_c)\,\dd t - \sqrt{\gamma}\,(1+z_c)x_c\,\dd W_t.
+\end{align}
+\end{subequations}
+Observe that both drift and diffusion of $y_c$ vanish identically at $y_c=0$: the $xz$ great circle ($\phi_0\in\{0,\pi\}$) is an \emph{exact invariant one-dimensional manifold}. On this meridian, $x_c=\pm 2\sqrt{p_1(1-p_1)}$ in terms of the conditional excited population $p_1(t)\equiv\frac{1}{2}(1+z_c(t))=D_{\mathrm{tr}}(\proj{\psi_c(t)},\proj{0})^2\in[0,1]$, reducing Eq.~\eqref{eq:bloch_sde} to the closed autonomous 1D diffusion
+\begin{equation}
+    \dd p_1 = -\gamma p_1\,\dd t - 2\sqrt{\gamma}\,p_1^{3/2}\sqrt{1-p_1}\,\dd \widetilde{W}_t,
+    \label{eq:p1_sde}
+\end{equation}
+where $\dd\widetilde{W}_t=\mathrm{sgn}(x_c)\,\dd W_t$ is a standard Wiener increment. Applying It\^o's formula to $D_c(t)=\sqrt{p_1(t)}$ yields
+\begin{equation}
+    \dd D_c = -\frac{\gamma}{2}D_c\big[1 + D_c^2(1-D_c^2)\big]\dd t - \sqrt{\gamma}\,D_c^2\sqrt{1-D_c^2}\,\dd\widetilde{W}_t.
+    \label{eq:dc_sde}
+\end{equation}
+Equation~\eqref{eq:dc_sde} exposes the physical origin of Mpemba suppression: discrete resetting jumps to $\ket{0}$ are eliminated, forcing $\ket{1}$ ($D_c(0)=1$) to diffuse continuously through $D_c\ll 1$ where its asymptotic decay rate drops from $\gamma$ to $\gamma/2$.
+
+\begin{theorem}[Strict Homodyne Mpemba Inversion]
+\label{thm:inversion}
+Under $X$-homodyne unraveling ($|\alpha|\to\infty$, $\varphi=0$, $\eta=1$), for any two meridian initial states with $1\ge p_A = \sin^2(\theta_A/2) > p_B = \sin^2(\theta_B/2) > \varepsilon^2$:
+\begin{enumerate}
+    \item[(i)] The conditional trajectory distances satisfy $\overline{D}_{\mathrm{traj}}(t;p_A,\infty) > \overline{D}_{\mathrm{traj}}(t;p_B,\infty)$ strictly for all $t\ge 0$ (complete suppression of trajectory QME).
+    \item[(ii)] The exact MFPT $T(p_0)\equiv\langle\tau_\varepsilon\rangle(p_0;\infty)=\int_{\varepsilon^2}^{p_0} T'(p)\,\dd p$ has strictly positive derivative across $(0,1]$:
+    \begin{equation}
+        T'(p) = \frac{1}{\gamma}\int_0^1 \big[1+(p^{-1}-1)w^2\big]^2 e^{-\frac{1}{2}(p^{-1}-1)(1-w^2)}\,\dd w > 0.
+        \label{eq:kolmogorov_tprime}
+    \end{equation}
+    Consequently, $\langle\tau_\varepsilon\rangle(p_A;\infty) - \langle\tau_\varepsilon\rangle(p_B;\infty) = \int_{p_B}^{p_A} T'(p)\,\dd p > 0$ is strictly positive and completely independent of the target precision $\varepsilon$. For $\ket{1}$ ($p_A=1$) versus $\ket{+}$ ($p_B=1/2$),
+    \begin{equation}
+        \gamma\Big(\langle\tau_\varepsilon\rangle_{\ket{1}}(\infty) - \langle\tau_\varepsilon\rangle_{\ket{+}}(\infty)\Big) = 0.5781496676\dots
+        \label{eq:universal_excess}
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+
+The proof (Appendix~\ref{app:kolmogorov}) combines Yamada--Watanabe pathwise uniqueness~\cite{YamadaWatanabe1971} of the $1/2$-H\"older 1D diffusion~\eqref{eq:p1_sde}---whereby continuous sample paths starting at $p_A$ cannot cross below those starting at $p_B$---with exact integrating-factor integration of Kolmogorov's backward equation $b(p)T'(p)+\frac{1}{2}\sigma^2(p)T''(p)=-1$ at the reflecting regular boundary $p=1$ ($T'(1^-)=1/\gamma$).
+
+\begin{table}[b]
+\caption{\textbf{Exact analytical versus uncensored Monte Carlo ($N_{\mathrm{traj}}=4\times 10^4\text{--}6\times 10^4$) relaxation benchmarks.} Top block: $\ket{1}$ vs.\ $\ket{+}$ ($\varepsilon=0.10$) across Regimes~II and~III. Bottom block: $(\theta_A=0.50\pi,\phi_A=0)$ vs.\ $(\theta_B=0.42\pi,\phi_B=\pi)$ ($\varepsilon=0.25$) across Regimes~I and~IV. Empirical $\gamma t_M^{\mathrm{ens}}$ entries for $\alpha=0$ and $\infty$ come from the full time-trace ensembles ($N_{\mathrm{traj}}=6\times 10^4$); the $|\alpha|=1.30\sqrt{\gamma}$ row uses a dedicated first-passage run (exact $\gamma t_M^{\mathrm{ens}}=\ln 3\approx 1.0986$). Parentheses denote $1\sigma$ standard errors in the final digits.}
+\label{tab:benchmarks}
+\begin{ruledtabular}
+\begin{tabular}{llccc}
+Regime & Gauge $(\alpha/\sqrt{\gamma})$ & $\gamma t_M^{\mathrm{ens}}$ & $\gamma\langle\tau_\varepsilon\rangle_A$ & $\gamma\langle\tau_\varepsilon\rangle_B$ \\
+\colrule
+II (Exact) & $0$ (Jump)      & $1.0986$ & $1.0000$     & $2.7925$ \\
+II (MC)    & $0$ (Jump)      & $1.087\phantom{0}$ & $1.0006(50)$ & $2.7883(96)$ \\
+III (MC)   & $1.30$          & ---      & $3.8906(50)$ & $3.2094(48)$ \\
+III (Exact)& $\infty$ (Hom.) & $1.0986$ & $3.8954$     & $3.3173$ \\
+III (MC)   & $\infty$ (Hom.) & $1.094\phantom{0}$ & $3.9036(39)$ & $3.3190(35)$ \\
+\colrule
+I (Exact)  & $0$ (Jump)      & None     & $1.8207$     & $1.7076$ \\
+I (MC)     & $0$ (Jump)      & None     & $1.8262(43)$ & $1.7097(31)$ \\
+IV (MC)    & $0.75$          & None     & $1.4526(38)$ & $1.5277(20)$ \\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\subsection{Quantum-Jump Interference and Gauge-Induced Trajectory-Only QME}
+
+Remarkably, finite local-oscillator amplitudes $0<|\alpha|<\infty$ also enable the \emph{converse} phenomenon---inducing trajectory QME when ensemble QME is impossible ($\theta_A+\theta_B\le\pi$). Under $M_1(\alpha)=\sqrt{\gamma}\sigma_- + \alpha I$ ($\alpha>0$), a click maps $\ket{\psi(\theta,\phi)}$ proportionally to
+\begin{align}
+    M_1(\alpha)\ket{\psi(\theta,\phi)} &= \left(\alpha\cos\frac{\theta}{2} + \sqrt{\gamma}e^{i\phi}\sin\frac{\theta}{2}\right)\ket{0} \nonumber\\
+    &\quad + \alpha e^{i\phi}\sin\frac{\theta}{2}\ket{1}.
+    \label{eq:jump_interference}
+\end{align}
+Whereas $\phi$ drops out of $\rho(t)$, Eq.~\eqref{eq:jump_interference} exhibits phase-sensitive interference: at $\phi_A=0$, the two ground-state amplitudes interfere \emph{constructively}, propelling clicks close to $\ket{0}$; at $\phi_B=\pi$, they interfere \emph{destructively} (vanishing completely when $\alpha=\sqrt{\gamma}\tan(\theta_B/2)$, which kicks the state back to $\ket{1}$!).
+
+Scanning $(\theta_A,\phi_A=0)$ against $(\theta_B=0.42\pi,\phi_B=\pi)$ across $|\alpha|/\sqrt{\gamma}\in[0,2.5]$ produces the four-regime phase diagram in Fig.~\ref{fig:phase_diagram}. To the right of the exact ensemble line $\theta_A^*=\pi-\theta_B=0.58\pi$, increasing $|\alpha|$ drives a transition from Concordant QME (Regime~II) to Ensemble-Only / Trajectory-Inverted QME (Regime~III). To the left of $\theta_A^*=0.58\pi$, where ensemble QME is strictly absent, intermediate local-oscillator strengths $|\alpha|\in(0.1,1.3)\sqrt{\gamma}$ carve out a robust pocket of \emph{Gauge-Induced Trajectory-Only QME} (Regime~IV). Figure~\ref{fig:fpt} and Table~\ref{tab:benchmarks} confirm quantitative agreement between exact analytical predictions and Monte Carlo simulations across all four regimes; notably, at target precision $\varepsilon=0.25$, turning on $|\alpha|=0.75\sqrt{\gamma}$ simultaneously induces trajectory overtaking in $\overline{D}_{\mathrm{traj}}(t;\alpha)$ and flips the stopping-time ordering from $\langle\tau_\varepsilon\rangle_A > \langle\tau_\varepsilon\rangle_B$ (Regime~I) to $\langle\tau_\varepsilon\rangle_A < \langle\tau_\varepsilon\rangle_B$ (Regime~IV) at $>17\sigma$ significance [whereas for $\varepsilon\ll 1$, the $\cos^2(\theta_0/2)\ln(1/\varepsilon^2)$ no-jump branch of Eq.~\eqref{eq:mfpt_jump} can already reduce $\langle\tau_\varepsilon\rangle_A(0)$ below $\langle\tau_\varepsilon\rangle_B(0)$ even without $\overline{D}_{\mathrm{traj}}$ crossing]. In Appendix~\ref{app:qubit_derivations}, we further verify that coherently driven qubits ($H=\frac{\Omega}{2}\sigma_x$) past the Liouvillian exceptional point $\Omega_{\mathrm{LEP}}=\gamma/4$ exhibit the exact same quadrature-selective first-passage inversion.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/fig4_manybody_entanglement_asymmetry.pdf}
+    \caption{\textbf{Unraveling-gauge control of symmetry restoration in interacting $N$-spin dissipative $XXZ$ chains.}
+    Periodic chains with $J=1.6$, $\Delta_z=0.35$, and local damping $\gamma=0.6$ initialized in $U(1)$-breaking tilted ferromagnets $\ket{\Psi_0(\theta)}$ with $\theta_A=0.62\pi$ (vermilion) and $\theta_B=0.28\pi$ (blue).
+    (a)~Unconditional ensemble entanglement asymmetry per subsystem site $\Delta S_Q(\rho_A(t))/\ell$ ($\ell=N/2$) for $N=4,6,8$, exhibiting gauge-invariant many-body QME crossings at $t_M^{\mathrm{ens}}\approx 0.27, 0.29, 0.32$.
+    (b)~Conditional trajectory entanglement asymmetry $\overline{\Delta S_Q}(t;\alpha)/\ell$ for $N=8$ ($256$-dimensional Hilbert space). Direct photodetection ($\alpha=0$, solid) preserves trajectory QME (crossing at $t_M^{\mathrm{traj}}\approx 0.58$ into a finite overtaking window), whereas diffusive homodyne monitoring ($|\alpha|\to\infty$, dashed) injects inter-sector coherence and eliminates the crossing.}
+    \label{fig:manybody}
+\end{figure}
+
+\section{Many-Body Symmetry Restoration in Monitored Spin Chains}
+\label{sec:manybody}
+
+To establish that unraveling-gauge Mpemba control extends genuinely to interacting quantum many-body systems, we investigate dynamical $U(1)$ symmetry restoration in a periodic $N$-spin $XXZ$ chain subject to local amplitude damping:
+\begin{equation}
+    H_{XXZ} = J\sum_{j=0}^{N-1} \left(\sigma_j^x\sigma_{j+1}^x + \sigma_j^y\sigma_{j+1}^y + \Delta_z \sigma_j^z\sigma_{j+1}^z\right),
+    \label{eq:xxz}
+\end{equation}
+with $L_j=\sqrt{\gamma}\sigma_j^-$ ($j=0,\dots,N-1$), conserved total excitation operator $Q=\sum_{j=0}^{N-1}\proj{1}_j$ under $H_{XXZ}$ ($[H_{XXZ},Q]=0$), and $U(1)$-symmetric vacuum steady state $\ket{0}^{\otimes N}$. Following Refs.~\cite{Ares2023,Joshi2024}, we prepare tilted ferromagnetic product states $\ket{\Psi_0(\theta)}=\bigotimes_{j=0}^{N-1}[\cos(\theta/2)\ket{0}+\sin(\theta/2)\ket{1}]$ and track the half-chain ($\ell=N/2$) entanglement asymmetry $\Delta S_Q$ [Eq.~\eqref{eq:cond_asym}].
+
+At $t=0$, $\Delta S_Q(0;\theta)$ equals the Shannon entropy of the $\mathrm{Binomial}(\ell,\sin^2(\theta/2))$ charge distribution, which depends solely on $\sin^2\theta$. Choosing $\theta_A=0.62\pi$ ($\sin\theta_A=0.930$) and $\theta_B=0.28\pi$ ($\sin\theta_B=0.770$) ensures $\Delta S_Q(0;\theta_A)>\Delta S_Q(0;\theta_B)$ across all $N$. In the unconditional ensemble [Fig.~\ref{fig:manybody}(a)], cooperative spin-exchange currents ($J=1.6,\Delta_z=0.35$) and faster multi-excitation damping ($\gamma=0.6$) drive a robust many-body QME crossing at $t_M^{\mathrm{ens}}\approx 0.265, 0.287, 0.318$ for $N=4,6,8$, verified to be invariant across all local-oscillator gauges (Table~\ref{tab:manybody}).
+
+\begin{proposition}[Charge-Sector Projection vs.\ Homodyne Coherence Injection]
+\label{prop:manybody}
+In any $U(1)$-covariant chain with $[H,Q]=0$ and $[Q,L_j]=-L_j$:
+\begin{enumerate}
+    \item[(i)] Under photon counting ($\alpha_j=0$), both $e^{-iH_{\mathrm{eff}}t}$ and every jump $L_j$ map $Q$-eigenspaces to $Q$-eigenspaces ($[Q,H_{\mathrm{eff}}]=0$, $Q L_j = L_j(Q-I)$), ensuring a monotonically non-increasing maximum occupied charge $Q_{\max}(\ket{\psi_c(t)})$ (reaching $\ket{0}^{\otimes N}$ in at most $N$ clicks) without ever generating coherence between initially uncoupled charge sectors.
+    \item[(ii)] Under homodyne unraveling ($\alpha_j\neq 0$), both $-i\alpha_j^* L_j$ in $\tilde{H}_{\mathrm{eff}}(\bm{\alpha})$ and displaced jumps $L_j+\alpha_j I$ violate charge homogeneity ($[Q, L_j+\alpha_j I] = -L_j \neq -(L_j+\alpha_j I)$), actively regenerating superpositions across different $Q_A$ sectors out of high-occupancy states.
+\end{enumerate}
+\end{proposition}
+
+Figure~\ref{fig:manybody}(b) and Table~\ref{tab:manybody} confirm Proposition~\ref{prop:manybody} across $N=4,6,8$: direct photon counting ($\alpha=0$) exhibits clear conditional entanglement-asymmetry QME crossings ($t_M^{\mathrm{traj}}=0.455, 0.477, 0.583$, with a finite overtaking window for $N=8$), whereas both finite local-oscillator displacement ($|\alpha|=0.9$, i.e., $|\alpha|/\sqrt{\gamma}\approx 1.16$) and diffusive homodyne monitoring ($|\alpha|\to\infty$) sustain elevated conditional asymmetry for $\theta_A=0.62\pi$ and completely eliminate the trajectory Mpemba crossing across all chain lengths.
+
+\begin{table}[b]
+\caption{\textbf{Many-body entanglement-asymmetry Mpemba crossing times in dissipative $XXZ$ chains ($J=1.6,\Delta_z=0.35,\gamma=0.6$).} Comparison of empirical unconditional ensemble crossing $t_M^{\mathrm{ens}}$ and trajectory crossing $t_M^{\mathrm{traj}}$ between $\theta_A=0.62\pi$ and $\theta_B=0.28\pi$ across $N=4,6,8$ ($N_{\mathrm{traj}}=3000, 2500, 1200$; minor $\lesssim 0.01$ gauge-to-gauge variations in $t_M^{\mathrm{ens}}$ reflect finite-sample Monte Carlo variance).}
+\label{tab:manybody}
+\begin{ruledtabular}
+\begin{tabular}{cccc}
+System size $N$ & Gauge & $t_M^{\mathrm{ens}}$ & $t_M^{\mathrm{traj}}$ \\
+\colrule
+$4$ & $\alpha=0$ (Jump)          & $0.265$ & $0.455$ \\
+$4$ & $|\alpha|=0.9$             & $0.251$ & None    \\
+$4$ & $|\alpha|\to\infty$ (Hom.) & $0.259$ & None    \\
+\colrule
+$6$ & $\alpha=0$ (Jump)          & $0.287$ & $0.477$ \\
+$6$ & $|\alpha|=0.9$             & $0.277$ & None    \\
+$6$ & $|\alpha|\to\infty$ (Hom.) & $0.286$ & None    \\
+\colrule
+$8$ & $\alpha=0$ (Jump)          & $0.318$ & $0.583$ \\
+$8$ & $|\alpha|=0.9$             & $0.305$ & None    \\
+$8$ & $|\alpha|\to\infty$ (Hom.) & $0.310$ & None    \\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/fig5_experimental_circuit_qed.pdf}
+    \caption{\textbf{Robustness against imperfect detection efficiency $\eta$ and superconducting circuit-QED observability.}
+    (a)~Conditional trace-distance difference $\overline{D}_{\mathrm{traj},\ket{+}}(t;\eta)-\overline{D}_{\mathrm{traj},\ket{1}}(t;\eta)$ under $X$-homodyne monitoring across quantum efficiencies $\eta\in\{0, 0.40, 0.65, 1.0\}$ ($N_{\mathrm{traj}}=3.5\times 10^4$). Positive excursions indicate Mpemba overtaking.
+    (b)~Divergence of the trajectory Mpemba crossing time $\gamma t_M(\eta)$ at the critical detection efficiency $\eta_c\approx 0.38$ (dashed vertical line). Shaded cyan band marks the quantum efficiency $\eta\in[0.50,0.80]$ routinely achieved with superconducting JPA/TWPA amplifiers~\cite{Murch2013,Minev2019}.}
+    \label{fig:cqed}
+\end{figure}
+
+\section{Finite Detection Efficiency and Circuit-QED Realization}
+\label{sec:experiment}
+
+Any realistic continuous-measurement experiment suffers from finite collection and amplifier efficiency $\eta\in(0,1)$. In the unmonitored limit $\eta\to 0$, Eq.~\eqref{eq:homodyne_sme} reduces deterministically to $\rho_c(t)=\rho(t)$, where $\ket{1}$ overtakes $\ket{+}$ at $\gamma t_M(0)=\ln 3$ and hits $D_{\mathrm{tr}}\le\varepsilon=0.10$ at $\gamma\tau_{0.10}=\ln 10\approx 2.3026 < 3.2566$. Conversely, at $\eta=1$, Theorem~\ref{thm:inversion} guarantees strict Mpemba inversion. Continuity in $\eta$ therefore necessitates a sharp \emph{critical quantum efficiency} $\eta_c\in(0,1)$ above which passive homodyne monitoring annihilates trajectory QME.
+
+Integrating the partially monitored SME~\eqref{eq:homodyne_sme} via a positivity-preserving Rouchon--Milstein Kraus scheme~\cite{RouchonRalph2015} across $\eta\in[0,1]$ (Fig.~\ref{fig:cqed}), we find that $\gamma t_M(\eta)$ grows smoothly from $1.098$ at $\eta=0$ to $3.263$ at $\eta=0.35$ before diverging at
+\begin{equation}
+    \eta_c \approx 0.38, \qquad \eta_c^{\mathrm{FPT}}(\varepsilon=0.10) \approx 0.33.
+    \label{eq:eta_crit}
+\end{equation}
+Crucially, even early superconducting transmon--cavity trajectory experiments achieved $\eta\approx 0.49$ with a single Josephson parametric amplifier (JPA)~\cite{Murch2013}, while contemporary JPA and traveling-wave parametric amplifier (TWPA) readout chains operate at $\eta\in[0.50,0.80]$ with radiative decay rates $\gamma/2\pi\sim 0.2\text{--}2.0\text{ MHz}$~\cite{Murch2013,Minev2019}, placing state-of-the-art hardware comfortably inside the Mpemba-inverted phase ($\eta>\eta_c$).
+
+An experimental verification requires only standard single-qubit operations on a transmon radiatively coupled to a transmission line:
+\begin{enumerate}
+    \item Prepare $\ket{1}$ (via a $\pi$ pulse) or $\ket{+}$ (via a $\pi/2$ pulse) and route the leaked microwave field either to a microwave photon counter ($\alpha=0$) or a phase-locked JPA homodyne chain ($|\alpha|\to\infty$).
+    \item Reconstruct individual quantum trajectories $\rho_c(t)$ from the digitized homodyne voltage record via the Kraus filter~\eqref{eq:kraus_update} while simultaneously averaging all records to verify that $\EE[\rho_c(t)]=\rho(t)$ exhibits the unchanged crossing $\gamma t_M^{\mathrm{ens}}=\ln 3$.
+    \item Attenuate the signal path (or discard a calibrated fraction of the measurement record in software) to tune the effective efficiency $\eta_{\mathrm{eff}}$ continuously from $0$ across $\eta_c\approx 0.38$ up to $\eta_{\mathrm{max}}\approx 0.75$, directly observing the divergence of $t_M(\eta_{\mathrm{eff}})$ and the reversal of $\langle\tau_\varepsilon\rangle_{\ket{1}}-\langle\tau_\varepsilon\rangle_{\ket{+}}$.
+\end{enumerate}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have established that in monitored open quantum systems, the quantum Mpemba effect is fundamentally non-unique under passive measurement-unraveling gauge transformations that leave the GKSL master equation and unconditional state $\rho(t)$ strictly invariant. Even for spontaneous emission of a single two-level system, tuning a far-field local oscillator drives transitions across four distinct dynamical regimes, enabling both complete inversion of strong ensemble QME and interferometric generation of trajectory-only QME where ensemble crossings are forbidden. In interacting $XXZ$ spin chains, unraveling choice governs whether quantum jumps projectively restore broken $U(1)$ symmetry or coherently sustain charge superpositions. Because the critical detection efficiency $\eta_c\approx 0.38$ lies well below existing superconducting cQED capabilities, our predictions are immediately testable and provide a passive measurement-engineering route for optimizing heralded quantum state preparation.
+
+\begin{acknowledgments}
+\emph{Code and Data Availability.}---All symbolic proof scripts (\texttt{SymPy}), the multi-threaded C++20 quantum trajectory and stochastic master equation engine, numerical datasets, and figure-reproduction scripts are permanently archived on Zenodo under the MIT License at \href{https://doi.org/10.5281/zenodo.24718789}{https://doi.org/10.5281/zenodo.24718789} (version \texttt{v1.0.0}: \href{https://doi.org/10.5281/zenodo.24718790}{10.5281/zenodo.24718790}).
+
+\emph{AI Use Disclosure.}---In accordance with American Physical Society and arXiv transparency guidelines, the author discloses that Google Gemini (within Google Antigravity) was used to assist with symbolic computer-algebra verification scripts (\texttt{SymPy}), C++20 and Python simulation and figure-plotting code, and manuscript drafting and \LaTeX{} typesetting. The author directed the research formulation, audited and verified all mathematical proofs, cross-validated all numerical outputs against exact analytical and superoperator benchmarks, verified every bibliographic reference, and assumes full responsibility for the accuracy and scientific integrity of this work.
+\end{acknowledgments}
+
+\appendix
+
+\section{Proof of Theorem~\ref{thm:invariance} and Lemma~\ref{lem:dark}}
+\label{app:invariance}
+
+Substituting Eq.~\eqref{eq:gauge_transform} into $\sum_{\mu=1}^M \cD[M_\mu]\rho + \sum_{\nu=1}^M \cD[N_\nu]\rho$ and using unitarity $\sum_{\mu=1}^M U_{\mu\nu}^* U_{\mu\nu'}=\delta_{\nu\nu'}$ together with $\beta_\nu=\sum_\mu U_{\mu\nu}^*\alpha_\mu$ gives
+\begin{align}
+    &\sum_{\mu=1}^M \cD[M_\mu]\rho + \sum_{\nu=1}^M \cD[N_\nu]\rho \nonumber\\
+    &= (\eta + 1 - \eta)\sum_{\nu=1}^M \cD[L_\nu]\rho + \sum_{\mu=1}^M |\alpha_\mu|^2\left(\rho - \rho\right) \nonumber\\
+    &\quad + \sqrt{\eta}\sum_{\nu=1}^M \Big(\beta_\nu^* L_\nu\rho + \beta_\nu \rho L_\nu^\dagger \nonumber\\
+    &\qquad\qquad - \frac{1}{2}\beta_\nu^*\{L_\nu,\rho\} - \frac{1}{2}\beta_\nu\{L_\nu^\dagger,\rho\}\Big) \nonumber\\
+    &= \sum_{\nu=1}^M \cD[L_\nu]\rho + \frac{\sqrt{\eta}}{2}\sum_{\nu=1}^M \left(\beta_\nu^*[L_\nu,\rho] - \beta_\nu[L_\nu^\dagger,\rho]\right).
+\end{align}
+Meanwhile, $-i[\tilde{H}-H,\rho] = -\frac{\sqrt{\eta}}{2}\sum_{\nu=1}^M (\beta_\nu^*[L_\nu,\rho] - \beta_\nu[L_\nu^\dagger,\rho])$, canceling the linear terms identically and proving Eq.~\eqref{eq:exact_invariance}. Taking unconditional expectations of Eq.~\eqref{eq:jump_sme} or~\eqref{eq:homodyne_sme} using $\EE[\dd n_\mu|\rho_c]=\Tr(M_\mu^\dagger M_\mu\rho_c)\,\dd t$ and $\EE[\dd W_\mu|\rho_c]=0$ yields $\frac{\dd}{\dd t}\EE[\rho_c(t)]=\cL[\EE[\rho_c(t)]]$, proving Theorem~\ref{thm:invariance}(i). Statement~(ii) follows because for non-scalar $\{L_\nu\}$ and $\eta>0$, varying $(U,\bm{\alpha})$ beyond trivial channel-phase rotations $U=\mathrm{diag}(e^{i\xi_\mu})$ at $\bm{\alpha}=\bm{0}$ changes the conditional Kraus decomposition and the jump-versus-diffusion stochastic geometry while holding $\EE[\rho_c(t)]$ fixed, thereby altering higher conditional moments $\EE[\rho_c(t)^{\otimes 2}]$ and, by strict convexity, the expectations $\EE[f(\rho_c(t))]$ of strictly nonlinear state functionals.
+
+To prove Lemma~\ref{lem:dark}, evaluate $\tilde{H}_{\mathrm{eff}}(U,\bm{\alpha})=\tilde{H}(U,\bm{\alpha};1)-\frac{i}{2}\sum_{\mu=1}^M M_\mu^\dagger M_\mu$ at $\eta=1$:
+\begin{align}
+    \tilde{H}_{\mathrm{eff}} &= H - \frac{i}{2}\sum_\nu \left(\beta_\nu^* L_\nu - \beta_\nu L_\nu^\dagger\right) \nonumber\\
+    &\quad - \frac{i}{2}\left(\sum_\nu L_\nu^\dagger L_\nu + \sum_\nu \left(\beta_\nu^* L_\nu + \beta_\nu L_\nu^\dagger\right) + \|\bm{\alpha}\|^2 I\right) \nonumber\\
+    &= H - \frac{i}{2}\sum_\nu L_\nu^\dagger L_\nu - i\sum_\nu \beta_\nu^* L_\nu - \frac{i}{2}\|\bm{\alpha}\|^2 I.
+\end{align}
+The $+ \frac{i}{2}\beta_\nu L_\nu^\dagger$ and $-\frac{i}{2}\beta_\nu L_\nu^\dagger$ terms cancel identically, leaving only annihilation operators $L_\nu$ and scalars, which proves Lemma~\ref{lem:dark}. \qed
+
+\section{Ensemble Crossing, Driven Qubit LEP, and Renewal Integrals}
+\label{app:qubit_derivations}
+
+For spontaneous decay ($H=0, L=\sqrt{\gamma}\sigma_-$), $\rho(t)-\proj{0}$ is traceless with determinant $-\sin^2(\theta_0/2)e^{-\gamma t}[\cos^2(\theta_0/2)+\sin^2(\theta_0/2)e^{-\gamma t}]$, giving Eq.~\eqref{eq:dens_exact}. Equating $D_{\mathrm{ens}}(t;\theta_A)^2=D_{\mathrm{ens}}(t;\theta_B)^2$ with $s_{A,B}=\sin^2(\theta_{A,B}/2)$ and $u=e^{-\gamma t}>0$ yields
+\begin{equation}
+    (s_A - s_B)\big[(s_A + s_B)u - (s_A + s_B - 1)\big] = 0.
+\end{equation}
+Since $s_A>s_B$, a solution $u\in(0,1)$ exists iff $s_A+s_B>1 \iff \cos\theta_A+\cos\theta_B<0 \iff \theta_A+\theta_B>\pi$, yielding Eq.~\eqref{eq:tm_ens_exact}.
+
+When coherent Rabi driving $H=\frac{\Omega}{2}\sigma_x$ is added, the Bloch vector $\bm{r}=(x,y,z)$ obeys $\dot{x}=-\frac{\gamma}{2}x$, $\dot{y}=-\frac{\gamma}{2}y-\Omega z$, and $\dot{z}=\Omega y-\gamma(z+1)$, with stationary state $\bm{r}_{\mathrm{ss}}=(0, \frac{2\Omega\gamma}{\gamma^2+2\Omega^2}, -\frac{\gamma^2}{\gamma^2+2\Omega^2})$ and Liouvillian decay eigenvalues $\lambda_x=-\gamma/2$ and $\lambda_\pm = -\frac{3\gamma}{4}\pm\sqrt{(\gamma/4)^2-\Omega^2}$. Past the Liouvillian exceptional point $\Omega_{\mathrm{LEP}}=\gamma/4$, $\mathrm{Re}\,\lambda_\pm=-3\gamma/4 < -\gamma/2$, so any state in the $yz$-plane ($x_0=0$) bypasses the slowest mode $\lambda_x$ (ensemble sQME), while homodyne monitoring of $L_\alpha=\sqrt{\gamma}\sigma_-+\alpha I$ mixes $x_c$ back into conditional trajectories when $\varphi\neq\pm\pi/2$, restoring slow conditional relaxation.
+
+\section{Bloch Homodyne SDE and Solution of Kolmogorov's Backward Equation}
+\label{app:kolmogorov}
+
+Expanding $\mathcal{H}[\sqrt{\gamma}e^{-i\varphi}\sigma_-](\rho_c)$ in the Pauli basis for a pure state ($x_c^2+y_c^2+z_c^2=1$) with $q_\varphi \equiv x_c\cos\varphi + y_c\sin\varphi$ yields
+\begin{subequations}
+\label{eq:app_bloch_full}
+\begin{align}
+    \dd x_c &= -\frac{\gamma}{2}x_c\,\dd t + \sqrt{\gamma}\big[(1+z_c)\cos\varphi - x_c q_\varphi\big]\dd W_t, \\
+    \dd y_c &= -\frac{\gamma}{2}y_c\,\dd t + \sqrt{\gamma}\big[(1+z_c)\sin\varphi - y_c q_\varphi\big]\dd W_t, \\
+    \dd z_c &= -\gamma(1+z_c)\,\dd t - \sqrt{\gamma}(1+z_c)q_\varphi\,\dd W_t,
+\end{align}
+\end{subequations}
+which reduces at $\varphi=0$ to Eq.~\eqref{eq:bloch_sde}. On $y_c=0$, $p_1=(1+z_c)/2$ satisfies Eq.~\eqref{eq:p1_sde} with smooth drift $b(p)=-\gamma p$ and $1/2$-H\"older diffusion $\sigma(p)=-2\sqrt{\gamma}p^{3/2}\sqrt{1-p}$. Geometrically, $p=1$ is a reflecting regular boundary (scale and speed densities both integrable as $(1-p)^{-1/2}$) arising from folding smooth traversal of the north pole $\ket{1}$ on the $xz$ great circle onto $p_1\in[0,1]$, with zero boundary local time since $b(1)=-\gamma$ already incorporates the It\^o curvature drift. Because $|\sigma(p)-\sigma(q)|\le C|p-q|^{1/2}$ satisfies $\int_{0^+} u^{-1}\dd u = +\infty$, the Yamada--Watanabe pathwise uniqueness and one-dimensional comparison theorems~\cite{YamadaWatanabe1971} guarantee that coupled solutions driven by the same Brownian motion satisfy $p^{(A)}_t\ge p^{(B)}_t$ almost surely whenever $p_A>p_B$, yielding $\EE[\sqrt{p^{(A)}_t}]>\EE[\sqrt{p^{(B)}_t}]$ for all $t\ge 0$ and proving Theorem~\ref{thm:inversion}(i).
+
+For the MFPT $T(p)=\langle\tau_\varepsilon\rangle(p;\infty)$ on $[\varepsilon^2,1]$ with absorbing boundary $T(\varepsilon^2)=0$, evenness of the hitting time across the north pole on the $xz$ circle ensures $T\in C^\infty([\varepsilon^2,1])$, and Kolmogorov's backward equation reads
+\begin{equation}
+    -\gamma p\,T'(p) + 2\gamma p^3(1-p)\,T''(p) = -1.
+    \label{eq:kb_ode}
+\end{equation}
+Since $(1-p)T''(p)\to 0$ as $p\to 1^-$, evaluating Eq.~\eqref{eq:kb_ode} at $p=1$ gives $T'(1^-)=1/\gamma<\infty$. Writing $v(p)=T'(p)$ gives $v'(p)-\frac{1}{2p^2(1-p)}v(p)=-\frac{1}{2\gamma p^3(1-p)}$. Using partial fractions $\frac{1}{p^2(1-p)}=\frac{1}{p^2}+\frac{1}{p}+\frac{1}{1-p}$, the integrating factor is $\mu(p)=\sqrt{(1-p)/p}\,e^{1/(2p)}$, which satisfies $\mu(1)=0$. Integrating $[\mu(q)v(q)]'$ from $q=p$ to $q=1$ eliminates the boundary term at $q=1$:
+\begin{equation}
+    \mu(p)T'(p) = \frac{1}{2\gamma}\int_p^1 \frac{e^{1/(2q)}}{q^{7/2}\sqrt{1-q}}\,\dd q.
+\end{equation}
+Substituting $u=q^{-1}-1\in[0,p^{-1}-1]$ transforms this into
+\begin{equation}
+    T'(p) = \frac{1}{2\gamma\sqrt{p^{-1}-1}}\int_0^{p^{-1}-1} \frac{(1+u)^2}{\sqrt{u}}e^{-\frac{1}{2}(p^{-1}-1-u)}\,\dd u,
+\end{equation}
+and setting $u=(p^{-1}-1)w^2$ ($w\in[0,1]$) cancels $\sqrt{p^{-1}-1}$ identically to yield the nonsingular positive representation~\eqref{eq:kolmogorov_tprime}. Numerical Gauss--Kronrod quadrature of $\int_{1/2}^1 T'(p)\,\dd p$ gives Eq.~\eqref{eq:universal_excess} to machine precision. \qed
+
+\section{Numerical Simulation Algorithms}
+\label{app:numerics}
+
+All trajectory simulations were implemented in multi-threaded C++20 with deterministic per-trajectory \texttt{Xoshiro256**} seeding. For finite-$\alpha$ pure-state jump unravelings, single-qubit runs precompute the exact $2\times 2$ matrix exponential $U_{\mathrm{nh}}(\delta t)=\exp[-i\tilde{H}_{\mathrm{eff}}(\alpha)\delta t]$ via Cayley--Hamilton decomposition with logarithmic norm interpolation of click times [$O(\delta t^2)$ stopping-time accuracy], while $N$-spin runs employ symmetric second-order Strang drift--jump--drift splitting to eliminate $O(N|\alpha|^2\delta t)$ time-dilation bias. For partially monitored diffusive homodyne evolution ($\eta\in[0,1]$), we employ the positivity-preserving Kraus update~\cite{RouchonRalph2015}
+\begin{equation}
+    \rho_c(t+\dd t) = \frac{M_{\dd y}\rho_c(t)M_{\dd y}^\dagger + (1-\eta)\gamma\,\sigma_-\rho_c(t)\sigma_+\,\dd t}{\Tr\big[M_{\dd y}\rho_c(t)M_{\dd y}^\dagger + (1-\eta)\gamma\,\sigma_-\rho_c(t)\sigma_+\,\dd t\big]},
+    \label{eq:kraus_update}
+\end{equation}
+with $M_{\dd y}=I+G\,\dd t+\frac{1}{2}G^2\,\dd t^2 + \sqrt{\eta\gamma}\,e^{-i\varphi}\sigma_-\,\dd y_t$, $G=-iH-\frac{\gamma}{2}\sigma_+\sigma_-$, and $\dd y_t = 2\sqrt{\eta\gamma}\,\mathrm{Re}(e^{-i\varphi}\rho_{c,10})\,\dd t + \dd W_t$. Because $\sigma_-^2=0$, the Milstein quadratic stochastic correction vanishes identically, rendering Eq.~\eqref{eq:kraus_update} strong-order $1.0$ accurate while preserving $\rho_c\ge 0$ unconditionally.
+
+\bibliography{references}
+
+\end{document}
