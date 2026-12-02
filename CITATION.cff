@@ -10,6 +10,9 @@ identifiers:
     value: "10.5281/zenodo.24718789"
     description: "Zenodo Concept DOI representing all versions (always resolves to the latest release)"
   - type: doi
+    value: "10.5281/zenodo.24741656"
+    description: "Zenodo Version DOI for the archived v1.0.1 snapshot"
+  - type: doi
     value: "10.5281/zenodo.24718790"
     description: "Zenodo Version DOI for the archived v1.0.0 snapshot"
 license: MIT
